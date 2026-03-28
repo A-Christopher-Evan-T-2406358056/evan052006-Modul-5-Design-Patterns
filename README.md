@@ -69,7 +69,7 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [X] Commit: `Implement notify function in Notification service to notify each Subscriber.`
     -   [X] Commit: `Implement publish function in Program service and Program controller.`
     -   [X] Commit: `Edit Product service methods to call notify after create/delete.`
-    -   [ ] Write answers of your learning module's "Reflection Publisher-3" questions in this README.
+    -   [X] Write answers of your learning module's "Reflection Publisher-3" questions in this README.
 
 ## Your Reflections
 This is the place for you to write reflections:
@@ -110,3 +110,14 @@ Postman adalah tool untuk testing API secara manual (dengan mengirim berbagai We
 Personally saya lebih suka Bruno untuk hal berikut karena integrasi dengan VCS lebih mudah, native app (sehingga tidak selemot Postman yang memakai Electron), serta sifatnya yang gratis dan opensource sehingga tidak memiliki fitur premium yang dikunci paywall.
 
 #### Reflection Publisher-3
+
+##### Observer Pattern has two variations: Push model (publisher pushes data to subscribers) and Pull model (subscribers pull data from publisher). In this tutorial case, which variation of Observer Pattern that we use?
+Digunakan push model karena terdapat fungsi notify() pada NotificationService yang memanggil setiap subscriber lalu passing payload(notification) pada fungsi update() setiap subscriber. 
+
+##### What are the advantages and disadvantages of using the other variation of Observer Pattern for this tutorial case? (example: if you answer Q1 with Push, then imagine if we used Pull)
+Salah satu advantage pull based model adalah saat NotificationService panggil notify(), tidak seluruh payload dikirim (hanya http request kecil untuk beri kabar ada suatu notification). Sehingga Subscriber diberi kebebasan ingin mendapatkan notifikasi barunya apa tidak (note subscriber tetap perlu send Http request jika ingin receive). Hal ini berguna jika contoh kita beri opsi disable notifikasi yang dapat menabung bandwidth pengguna (tidak usah kirim data) serta mengurangi beban server (tidak usah kirim payload). 
+Salah satu disadvantagenya kode jadi lebih kompleks. Serta karena sekarang perlu monitor API receive() notifikasi, server menjadi lebih rentan terhadap serangan DDOS dimana penyerang dapat overwhelm endpoint receive() (bisa crash publishernya).
+
+##### Explain what will happen to the program if we decide to not use multi-threading in the notification process.
+Jika diperhatikan fungsi notify(), kalau hanya dilakukan single threading, NotificationService harus menunggu selesai menerima data (dari HTTP request) baru bisa lanjut ke subscriber berikutnya. Dalam kasus ini, pengiriman payload bagaikan I/O bottleneck yang cenderung lama. Kasus diperburuk jika suatu subscribe lama dikirim sehingga yang lain terblokir juga (convoy effect). Aksi ini jelas perlu melakukan banyak aksi yang independen sehingga multi-threading mudah diimplementasikan dan menyelesaikan masalahnya.
+
