@@ -63,7 +63,7 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [X] Commit: `Implement subscribe function in Notification controller.`
     -   [X] Commit: `Implement unsubscribe function in Notification service.`
     -   [X] Commit: `Implement unsubscribe function in Notification controller.`
-    -   [ ] Write answers of your learning module's "Reflection Publisher-2" questions in this README.
+    -   [X] Write answers of your learning module's "Reflection Publisher-2" questions in this README.
 -   **STAGE 3: Implement notification mechanism**
     -   [ ] Commit: `Implement update method in Subscriber model to send notification HTTP requests.`
     -   [ ] Commit: `Implement notify function in Notification service to notify each Subscriber.`
@@ -92,5 +92,21 @@ Singleton Pattern dan DashMap tidak eksklusif, Singleton Pattern adalah suatu de
 Dalam kasus ini, kode sudah mengimplementasikan singleton dengan menggunakan !lazystatic pada Rust. Ini memastikan hanya ada satu global list (sebagai repository) untuk menyimpan Product dan Subscriber, sedangkan DashMap memastikan operasi jika diakses dengan banyak thread, program tetap jalan aman dan cepat.
 
 #### Reflection Publisher-2
+
+##### In the Model-View Controller (MVC) compound pattern, there is no “Service” and “Repository”. Model in MVC covers both data storage and business logic. Explain based on your understanding of design principles, why we need to separate “Service” and “Repository” from a Model?
+Pemisahan antar Service dan Repository memberikan kemudahan jika perlu mengeubah bagaimana data disimpan (i.e. DBMS seperti postgres, hanya inmemory, etc). Sedangkan jika digabung (Model), akan sulit membedakan bagian kode yang setor dan ambil data.
+Pemisahan Service juga berguna, sehingga mudah mencari tahu aksi yang dapat dilakukan pada Model. 
+Semua poin sebelumnya menyinggung prinsip SRP pada SOLID, dimana kode dipisah sesuai tanggung jawabnya sehingga mudah dinavigasi dan diubah dengan jelas.
+
+##### What happens if we only use the Model? Explain your imagination on how the interactions between each model (Program, Subscriber, Notification) affect the code complexity for each model?
+Pertama dilihat jika dikonversi menjadi hanya Model (Service, Repository, dan Model digabung satu Class untuk setiap Model), maka menghasilkan 3 Class panjang untuk setiap Model. 
+Selanjutnya Product terpaksa tidak bisa menjadi data container sederhana, karena berikutnya mungkin perlu mengaktifkan Notification serta perlu mencari Subscriber yang tertarik tipe Product tersebut.
+Ini menyebabkan Kode menjadi tightly coupled, sehingga kompleksitas menjadi tinggi (jika ingin ubah Subscriber atau Notification, Product juga perlu diubah).
+Selain itu, Unit Testing juga menjadi lebih pusing karena Test Class akan menjadi Class besar yang cenderung banyak sekali test casenya.
+
+
+##### Have you explored more about Postman? Tell us how this tool helps you to test your current work. You might want to also list which features in Postman you are interested in or feel like it is helpful to help your Group Project or any of your future software engineering projects.
+Postman adalah tool untuk testing API secara manual (dengan mengirim berbagai Web Request pada suatu API). Tool ini bantu banyak karena punya fitur dimana settingan data yang ingin dikirim bisa disimpan, sehingga tidak ribet membuat requestnya lagi (ex. ketimbang memakai Curl secara manual). Selanjutnya juga visualisasi hasil response data yang mudah (ex. status code, relatency, data body, etc). 
+Personally saya lebih suka Bruno untuk hal berikut karena integrasi dengan VCS lebih mudah, native app (sehingga tidak selemot Postman yang memakai Electron), serta sifatnya yang gratis dan opensource sehingga tidak memiliki fitur premium yang dikunci paywall.
 
 #### Reflection Publisher-3
