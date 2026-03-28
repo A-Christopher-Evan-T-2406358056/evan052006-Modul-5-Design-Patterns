@@ -56,7 +56,7 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [X] Commit: `Implement add function in Subscriber repository.`
     -   [X] Commit: `Implement list_all function in Subscriber repository.`
     -   [X] Commit: `Implement delete function in Subscriber repository.`
-    -   [ ] Write answers of your learning module's "Reflection Publisher-1" questions in this README.
+    -   [X] Write answers of your learning module's "Reflection Publisher-1" questions in this README.
 -   **STAGE 2: Implement services and controllers**
     -   [ ] Commit: `Create Notification service struct skeleton.`
     -   [ ] Commit: `Implement subscribe function in Notification service.`
@@ -77,6 +77,19 @@ This is the place for you to write reflections:
 ### Mandatory (Publisher) Reflections
 
 #### Reflection Publisher-1
+
+##### In the Observer pattern diagram explained by the Head First Design Pattern book, Subscriber is defined as an interface. Explain based on your understanding of Observer design patterns, do we still need an interface (or trait in Rust) in this BambangShop case, or a single Model struct is enough? 
+Penggunaan trait untuk subscriber tidak wajib diperlukan jika asumsi memang hanya memerlukan satu jenis notifikasi (dalam tutorial ini baru mengimplementasikan push notifications).
+Namun pembuatan trait dapat lebih mematuhi SOLID OCP, dimana subtipe subscriber lain (seperti email, whatsapp, etc) mudah diimplementasikan (publisher hanya perlu suatu subscriber implementasi metode Update()). Jadi cukup disarankan untuk pengembangan jangka panjang.
+
+##### id in Product and url in Subscriber is intended to be unique. Explain based on your understanding, is using Vec (list) sufficient or using DashMap (map/dictionary) like we currently use is necessary for this case?
+Tetap membutuhkan DashMap karena Subscriber membutuhkan string sebagai id setiap item pada container (Sedangkan Vec hanya seperti Array dimana indeks disetor dengan bilangan bulat positif).
+Selebihnya untuk skalabilitas, murni DashMap lebih mudah dan baik diimplementasikan ketimbang murni Vec, disebabkan DashMap sudah memiliki fitur shard lock (lock diberikan pada segmen container tertentu saja).
+Sedangkan Vec umumnya perlu dikunci seluruh containernya (sehingga benar - benar satu thread hanya bisa akses satu container), hal ini membuat penambahan multi Processor pada CPU kurang berguna (karena hanya satu processor yang melakukan operasi pada list tersebut) sehingga mengurangi paralel code.
+
+##### When programming using Rust, we are enforced by rigorous compiler constraints to make a thread-safe program. In the case of the List of Subscribers (SUBSCRIBERS) static variable, we used the DashMap external library for thread safe HashMap. Explain based on your understanding of design patterns, do we still need DashMap or we can implement Singleton pattern instead?
+Singleton Pattern dan DashMap tidak eksklusif, Singleton Pattern adalah suatu design pattern yang berfungsi agar suatu class hanya memiliki satu instance, sedangkan DashMap adalah struktur data builtin dari Rust untuk menyimpan data Dictionary yang thread-safe (shard lock). 
+Dalam kasus ini, kode sudah mengimplementasikan singleton dengan menggunakan !lazystatic pada Rust. Ini memastikan hanya ada satu global list (sebagai repository) untuk menyimpan Product dan Subscriber, sedangkan DashMap memastikan operasi jika diakses dengan banyak thread, program tetap jalan aman dan cepat.
 
 #### Reflection Publisher-2
 
