@@ -4,7 +4,7 @@ pub mod product;
 use rocket::fairing::AdHoc;
 
 pub fn route_stage() -> AdHoc {
-    return AdHoc::on_ignite("Initializing controller routes...", |rocket| async {
+    AdHoc::on_ignite("Initializing controller routes...", |rocket| async {
         rocket
             .mount(
                 "/product",
@@ -15,6 +15,9 @@ pub fn route_stage() -> AdHoc {
                     product::delete
                 ],
             )
-            .mount("/notification", routes![notification::subscribe])
-    });
+            .mount(
+                "/notification",
+                routes![notification::subscribe, notification::unsubscribe],
+            )
+    })
 }
